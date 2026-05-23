@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <title>Rutina de Romina</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💪%3C/text%3E%3C/svg%3E" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Inter:wght@400;500;600&display=swap');
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #FAF7F2; }
+    body { font-family: Georgia, serif; }
+    #root { min-height: 100vh; }
+    .fraunces { font-family: 'Fraunces', Georgia, serif; }
+    .inter { font-family: 'Inter', sans-serif; }
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; opacity: 0.04; z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .card { background: #FFFEFB; border: 1px solid #E8DFD3; border-radius: 16px; }
+    .btn-primary {
+      background: #3A2E2A; color: #FAF7F2; padding: 14px 28px; border-radius: 100px;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px;
+      letter-spacing: 0.5px; border: none; cursor: pointer; transition: all 0.3s;
+    }
+    .btn-primary:hover { background: #1A1412; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(58,46,42,0.2); }
+    .btn-pill {
+      padding: 10px 20px; border-radius: 100px; font-family: 'Inter', sans-serif;
+      font-weight: 500; font-size: 13px; border: 1px solid #E8DFD3; background: transparent;
+      cursor: pointer; transition: all 0.2s; color: #3A2E2A;
+    }
+    .btn-pill.active { background: #3A2E2A; color: #FAF7F2; border-color: #3A2E2A; }
+    .btn-tutorial, .btn-nota, .btn-timer {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 100px;
+      font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;
+      background: transparent; cursor: pointer; transition: all 0.2s;
+      letter-spacing: 0.3px; text-transform: uppercase;
+    }
+    .btn-tutorial:hover, .btn-nota:hover, .btn-timer:hover { transform: scale(1.05); }
+    .input-field {
+      background: #FAF7F2; border: 1px solid #E8DFD3; border-radius: 8px;
+      padding: 10px 14px; font-family: 'Inter', sans-serif; font-size: 14px;
+      color: #3A2E2A; width: 100%; transition: all 0.2s;
+    }
+    .input-field:focus { outline: none; border-color: #3A2E2A; background: #FFFEFB; }
+    textarea.input-field { font-family: 'Inter', sans-serif; resize: vertical; min-height: 80px; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .animate-in { animation: slideUp 0.5s ease-out forwards; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(26, 20, 18, 0.85);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px; animation: fadeIn 0.2s ease-out;
+      backdrop-filter: blur(8px);
+    }
+    .modal-content {
+      background: #FFFEFB; border-radius: 20px; max-width: 800px; width: 100%;
+      max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease-out;
+      border: 1px solid #E8DFD3;
+    }
+    .video-container {
+      position: relative; width: 100%; padding-bottom: 56.25%;
+      background: #1A1412; border-radius: 12px; overflow: hidden;
+    }
+    .video-container iframe {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+    }
+    .timer-flotante {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #3A2E2A; color: #FAF7F2; border-radius: 20px;
+      padding: 20px 24px; box-shadow: 0 12px 32px rgba(26, 20, 18, 0.3);
+      z-index: 50; min-width: 260px; animation: slideUp 0.3s ease-out;
+    }
+    .timer-numero {
+      font-family: 'Fraunces', serif; font-size: 56px; font-weight: 800;
+      line-height: 1; letter-spacing: -2px;
+    }
+    .timer-numero.pulsing { animation: pulse 1s ease-in-out infinite; }
+    .progreso-barra { height: 8px; background: rgba(255,255,255,0.15); border-radius: 100px; overflow: hidden; }
+    .progreso-fill { height: 100%; background: #E85D75; border-radius: 100px; transition: width 0.5s ease; }
+    .pill-icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255,255,255,0.15); border: none; color: #FAF7F2;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .pill-icon-btn:hover { background: rgba(255,255,255,0.25); }
+    .icon-svg { width: 1em; height: 1em; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="env,react">
+    const { useState, useEffect, useRef } = React;
+    const { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } = Recharts;
+
+    // Iconos SVG simples (en lugar de lucide-react)
+    const Icon = ({ d, size = 16, fill = "none", stroke = "currentColor", strokeWidth = 2, style = {} }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={{display: 'inline-block', verticalAlign: 'middle', ...style}}>
+        <path d={d} />
+      </svg>
+    );
+    const IconMulti = ({ children, size = 16, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{display: 'inline-block', verticalAlign: 'middle'}} {...props}>
+        {children}
+      </svg>
+    );
+
+    const Dumbbell = (p) => <IconMulti {...p}><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></IconMulti>;
+    const TrendingUp = (p) => <IconMulti {...p}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></IconMulti>;
+    const Calendar = (p) => <IconMulti {...p}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></IconMulti>;
+    const Flame = (p) => <IconMulti {...p}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></IconMulti>;
+    const Save = (p) => <IconMulti {...p}><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></IconMulti>;
+    const Check = (p) => <IconMulti {...p}><polyline points="20 6 9 17 4 12"/></IconMulti>;
+    const ChevronDown = (p) => <IconMulti {...p}><polyline points="6 9 12 15 18 9"/></IconMulti>;
+    const ChevronUp = (p) => <IconMulti {...p}><polyline points="18 15 12 9 6 15"/></IconMulti>;
+    const Award = (p) => <IconMulti {...p}><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></IconMulti>;
+    const Target = (p) => <IconMulti {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></IconMulti>;
+    const PlayCircle = (p) => <IconMulti {...p}><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></IconMulti>;
+    const X = (p) => <IconMulti {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></IconMulti>;
+    const ExternalLink = (p) => <IconMulti {...p}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></IconMulti>;
+    const Timer = (p) => <IconMulti {...p}><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></IconMulti>;
+    const Play = (p) => <IconMulti {...p}><polygon points="5 3 19 12 5 21 5 3"/></IconMulti>;
+    const Pause = (p) => <IconMulti {...p}><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></IconMulti>;
+    const MessageSquare = (p) => <IconMulti {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></IconMulti>;
+    const Edit3 = (p) => <IconMulti {...p}><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></IconMulti>;
+
+    const RUTINAS = {
+      martes: {
+        nombre: 'Tren Inferior y Glúteos',
+        dia: 'Martes',
+        color: '#E85D75',
+        ejercicios: [
+          { nombre: 'Sentadilla con mancuernas al pecho', series: 4, repsObjetivo: 12, pesoSugerido: '3kg x 2', descanso: 60, busqueda: 'sentadilla goblet con mancuerna tecnica correcta', tip: 'Pies al ancho de hombros, rodillas siguen la línea de los pies, pecho arriba.' },
+          { nombre: 'Zancadas alternadas caminando', series: 3, repsObjetivo: 10, pesoSugerido: '2kg x 2', descanso: 60, busqueda: 'zancadas caminando con mancuernas tecnica', tip: 'Paso largo, rodilla trasera baja casi al piso, empujás con el talón delantero.' },
+          { nombre: 'Peso muerto rumano', series: 4, repsObjetivo: 12, pesoSugerido: '3kg x 2', descanso: 60, busqueda: 'peso muerto rumano con mancuernas mujer', tip: 'Bisagra de cadera, mancuernas pegadas a las piernas, espalda recta.' },
+          { nombre: 'Sentadilla sumo', series: 3, repsObjetivo: 15, pesoSugerido: '3kg', descanso: 45, busqueda: 'sentadilla sumo con mancuerna gluteos', tip: 'Pies bien abiertos, puntas hacia afuera, una mancuerna entre las piernas.' },
+          { nombre: 'Puente de glúteos con peso', series: 4, repsObjetivo: 15, pesoSugerido: '3kg x 2', descanso: 45, busqueda: 'puente de gluteos con peso tecnica', tip: 'Apretá el glúteo arriba un segundo antes de bajar.' },
+          { nombre: 'Patada de glúteo (4 apoyos)', series: 3, repsObjetivo: 15, pesoSugerido: '1kg tobillera', descanso: 30, busqueda: 'patada de gluteo en cuadrupedia tobillera', tip: 'Rodilla doblada, llevás el talón hacia el techo, apretás arriba.' },
+          { nombre: 'Abducción lateral acostada', series: 3, repsObjetivo: 15, pesoSugerido: '1kg tobillera', descanso: 30, busqueda: 'abduccion de cadera acostada lateral tobillera', tip: 'De costado, subís la pierna sin rotar la cadera, movimiento controlado.' },
+          { nombre: 'Elevación de talones', series: 3, repsObjetivo: 20, pesoSugerido: '3kg x 2', descanso: 30, busqueda: 'elevacion de talones pantorrillas con mancuernas', tip: 'Subís en puntas de pie todo lo que puedas, bajás controlado.' },
+        ]
+      },
+      jueves: {
+        nombre: 'Tren Superior y Core',
+        dia: 'Jueves',
+        color: '#5B8DBF',
+        ejercicios: [
+          { nombre: 'Press de hombro de pie', series: 4, repsObjetivo: 12, pesoSugerido: '2-3kg x 2', descanso: 60, busqueda: 'press militar hombros con mancuernas mujer tecnica', tip: 'Empujás hacia arriba sin trabar codos, no arquees la espalda.' },
+          { nombre: 'Remo inclinado con mancuernas', series: 4, repsObjetivo: 12, pesoSugerido: '3kg x 2', descanso: 60, busqueda: 'remo inclinado con mancuernas tecnica espalda', tip: 'Torso a 45°, llevás las mancuernas hacia la cadera apretando omóplatos.' },
+          { nombre: 'Flexiones (rodillas apoyadas)', series: 3, repsObjetivo: 10, pesoSugerido: 'Corporal', descanso: 60, busqueda: 'flexiones de brazos con rodillas apoyadas mujer principiante', tip: 'Cuerpo recto desde rodillas a hombros, no hundas la cadera.' },
+          { nombre: 'Apertura de pecho acostada', series: 3, repsObjetivo: 12, pesoSugerido: '2kg x 2', descanso: 45, busqueda: 'aperturas de pecho con mancuernas en piso', tip: 'Codos levemente flexionados, abrís y cerrás controlado.' },
+          { nombre: 'Curl de bíceps alternado', series: 3, repsObjetivo: 12, pesoSugerido: '2-3kg x 2', descanso: 45, busqueda: 'curl de biceps alternado con mancuernas tecnica', tip: 'Codos pegados al cuerpo, no balancees el torso para subir.' },
+          { nombre: 'Patada de tríceps inclinada', series: 3, repsObjetivo: 12, pesoSugerido: '2kg x 2', descanso: 45, busqueda: 'patada de triceps con mancuerna tecnica', tip: 'Codo fijo pegado al cuerpo, solo se mueve el antebrazo.' },
+          { nombre: 'Elevaciones laterales', series: 3, repsObjetivo: 12, pesoSugerido: '1-2kg x 2', descanso: 45, busqueda: 'elevaciones laterales con mancuernas hombros tecnica', tip: 'Subís hasta la altura del hombro, no más, bajás despacio.' },
+          { nombre: 'Plancha abdominal (seg)', series: 3, repsObjetivo: 40, pesoSugerido: 'Corporal', descanso: 30, busqueda: 'plancha abdominal tecnica correcta principiante', tip: 'Cuerpo como tabla, cadera ni baja ni alta, mirada al piso.' },
+          { nombre: 'Abdominales bicicleta', series: 3, repsObjetivo: 20, pesoSugerido: 'Corporal', descanso: 30, busqueda: 'abdominales bicicleta tecnica correcta', tip: 'Codo derecho a rodilla izquierda y alternás, no tires del cuello.' },
+        ]
+      },
+      viernes: {
+        nombre: 'Full Body y Glúteos',
+        dia: 'Viernes',
+        color: '#7B6FA0',
+        ejercicios: [
+          { nombre: 'Sentadilla goblet', series: 3, repsObjetivo: 15, pesoSugerido: '3kg', descanso: 45, busqueda: 'sentadilla goblet con mancuerna tutorial', tip: 'Mancuerna pegada al pecho con las dos manos, codos hacia abajo.' },
+          { nombre: 'Peso muerto a 1 pierna', series: 3, repsObjetivo: 10, pesoSugerido: '2kg x 2', descanso: 45, busqueda: 'peso muerto a una pierna con mancuernas equilibrio', tip: 'Empezá sin peso hasta dominar el equilibrio. Pierna libre como contrapeso.' },
+          { nombre: 'Remo a 1 brazo en silla', series: 3, repsObjetivo: 12, pesoSugerido: '3kg', descanso: 45, busqueda: 'remo a un brazo con mancuerna apoyado tecnica', tip: 'Rodilla y mano apoyadas en silla, llevás la mancuerna a la cadera.' },
+          { nombre: 'Press de hombro sentada', series: 3, repsObjetivo: 12, pesoSugerido: '2kg x 2', descanso: 45, busqueda: 'press de hombros sentada con mancuernas', tip: 'Espalda apoyada en respaldo, empujás hacia arriba controlado.' },
+          { nombre: 'Hip thrust en sillón', series: 4, repsObjetivo: 15, pesoSugerido: '3kg x 2', descanso: 60, busqueda: 'hip thrust con mancuerna casa sofa', tip: 'Hombros en el borde del sillón, subís hasta línea recta cadera-rodillas.' },
+          { nombre: 'Elevación lateral pierna de pie', series: 3, repsObjetivo: 15, pesoSugerido: '1kg tobillera', descanso: 30, busqueda: 'elevacion lateral de pierna de pie tobillera gluteo medio', tip: 'Agarrate de una silla, subís la pierna al costado sin inclinar el torso.' },
+          { nombre: 'Patada hacia atrás de pie', series: 3, repsObjetivo: 15, pesoSugerido: '1kg tobillera', descanso: 30, busqueda: 'patada de gluteo de pie con tobillera', tip: 'Pierna recta hacia atrás, apretás el glúteo arriba.' },
+          { nombre: 'Combo curl + press', series: 3, repsObjetivo: 10, pesoSugerido: '2kg x 2', descanso: 45, busqueda: 'curl press arnold con mancuernas combinado', tip: 'Hacés el curl, rotás palmas, empujás al techo. Bajás invirtiendo.' },
+          { nombre: 'Plancha lateral (seg c/lado)', series: 3, repsObjetivo: 25, pesoSugerido: 'Corporal', descanso: 30, busqueda: 'plancha lateral oblicuos tecnica correcta', tip: 'Apoyada en antebrazo y costado del pie, cadera bien arriba.' },
+          { nombre: 'Crunch piernas elevadas', series: 3, repsObjetivo: 15, pesoSugerido: 'Corporal', descanso: 30, busqueda: 'crunch abdominales con piernas elevadas tecnica', tip: 'Piernas en ángulo recto, llevás los hombros hacia las rodillas.' },
+        ]
+      }
+    };
+
+    const CALENTAMIENTO = [
+      { nombre: 'Marcha en el lugar', duracion: 60, descripcion: 'Marchá levantando bien las rodillas, brazos relajados que acompañen el movimiento. Activá la respiración.' },
+      { nombre: 'Rotación de cuello', duracion: 30, descripcion: 'Movimientos lentos de cabeza: izquierda-derecha, arriba-abajo, círculos suaves. Sin forzar.' },
+      { nombre: 'Círculos de hombros', duracion: 30, descripcion: '10 círculos hacia adelante, 10 hacia atrás. Brazos relajados, movimiento amplio.' },
+      { nombre: 'Rotación de cadera', duracion: 45, descripcion: 'Manos en la cintura, círculos grandes con la cadera. 10 hacia un lado, 10 hacia el otro.' },
+      { nombre: 'Balanceo de piernas', duracion: 45, descripcion: 'Agarrate de una silla. Balanceá una pierna adelante-atrás 10 veces, después de costado 10 veces. Cambiá pierna.' },
+      { nombre: 'Sentadillas sin peso', duracion: 45, descripcion: '10 a 15 sentadillas sin peso, bajando lento. Calientan piernas, glúteos y rodillas.' },
+      { nombre: 'Movilidad de tobillos y muñecas', duracion: 30, descripcion: 'Círculos amplios de tobillos (apoyada en una pierna) y muñecas. 10 hacia cada lado.' },
+      { nombre: 'Respiraciones profundas', duracion: 35, descripcion: 'Inhalá 4 segundos por la nariz, sostené 2, exhalá 6 por la boca. Repetí 5 veces. Ya estás lista.' },
+    ];
+
+    const FRASES = [
+      'El músculo se construye descansando, Romina.',
+      'La constancia gana sobre la intensidad.',
+      'Cada repetición te acerca a tu mejor versión.',
+      'La balanza miente. El espejo no.',
+      'Lo único imposible es lo que no intentás.',
+      'Tu cuerpo puede más de lo que tu mente cree.',
+      'Hoy vos contra vos misma. Y vas ganando.',
+    ];
+
+    // Storage helpers que usan localStorage
+    const storage = {
+      get: (key) => {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? { value: v } : null;
+        } catch (e) { return null; }
+      },
+      set: (key, value) => {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch (e) { return false; }
+      }
+    };
+
+    function App() {
+      const [vista, setVista] = useState('hoy');
+      const [rutinaActiva, setRutinaActiva] = useState('martes');
+      const [registros, setRegistros] = useState({});
+      const [sesionActual, setSesionActual] = useState({});
+      const [notasActuales, setNotasActuales] = useState({});
+      const [cargando, setCargando] = useState(true);
+      const [guardado, setGuardado] = useState(false);
+      const [expandido, setExpandido] = useState(null);
+      const [tutorialAbierto, setTutorialAbierto] = useState(null);
+      const [notaAbierta, setNotaAbierta] = useState(null);
+      const [frase] = useState(FRASES[Math.floor(Math.random() * FRASES.length)]);
+      const [fechaInicio, setFechaInicio] = useState(null);
+
+      const [timerSegundos, setTimerSegundos] = useState(0);
+      const [timerActivo, setTimerActivo] = useState(false);
+      const [timerEjercicio, setTimerEjercicio] = useState(null);
+      const timerRef = useRef(null);
+
+      const [calentamientoAbierto, setCalentamientoAbierto] = useState(false);
+      const [calentamientoActivo, setCalentamientoActivo] = useState(false);
+      const [calentamientoPaso, setCalentamientoPaso] = useState(0);
+      const [calentamientoSegundos, setCalentamientoSegundos] = useState(0);
+      const [calentamientoPausado, setCalentamientoPausado] = useState(false);
+      const calentamientoRef = useRef(null);
+
+      useEffect(() => {
+        const r = storage.get('registros_romina');
+        if (r?.value) {
+          try { setRegistros(JSON.parse(r.value)); } catch (e) {}
+        }
+        const f = storage.get('fecha_inicio_romina');
+        if (f?.value) {
+          setFechaInicio(f.value);
+        } else {
+          const hoy = new Date().toISOString();
+          storage.set('fecha_inicio_romina', hoy);
+          setFechaInicio(hoy);
+        }
+        setCargando(false);
+      }, []);
+
+      const reproducirBeep = () => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.frequency.value = 800;
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.5);
+          setTimeout(() => {
+            const osc2 = ctx.createOscillator();
+            const gain2 = ctx.createGain();
+            osc2.connect(gain2);
+            gain2.connect(ctx.destination);
+            osc2.frequency.value = 1000;
+            gain2.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+            osc2.start(ctx.currentTime);
+            osc2.stop(ctx.currentTime + 0.5);
+          }, 300);
+        } catch (e) {}
+      };
+
+      useEffect(() => {
+        if (timerActivo && timerSegundos > 0) {
+          timerRef.current = setTimeout(() => setTimerSegundos(s => s - 1), 1000);
+        } else if (timerActivo && timerSegundos === 0) {
+          reproducirBeep();
+          setTimerActivo(false);
+        }
+        return () => clearTimeout(timerRef.current);
+      }, [timerActivo, timerSegundos]);
+
+      useEffect(() => {
+        if (calentamientoActivo && !calentamientoPausado && calentamientoSegundos > 0) {
+          calentamientoRef.current = setTimeout(() => setCalentamientoSegundos(s => s - 1), 1000);
+        } else if (calentamientoActivo && !calentamientoPausado && calentamientoSegundos === 0) {
+          if (calentamientoPaso < CALENTAMIENTO.length - 1) {
+            reproducirBeep();
+            const siguientePaso = calentamientoPaso + 1;
+            setCalentamientoPaso(siguientePaso);
+            setCalentamientoSegundos(CALENTAMIENTO[siguientePaso].duracion);
+          } else {
+            reproducirBeep();
+            setTimeout(reproducirBeep, 600);
+            setCalentamientoActivo(false);
+          }
+        }
+        return () => clearTimeout(calentamientoRef.current);
+      }, [calentamientoActivo, calentamientoPausado, calentamientoSegundos, calentamientoPaso]);
+
+      const iniciarTimer = (segundos, ejercicioNombre) => {
+        setTimerSegundos(segundos);
+        setTimerEjercicio(ejercicioNombre);
+        setTimerActivo(true);
+      };
+      const pausarTimer = () => setTimerActivo(!timerActivo);
+      const resetearTimer = () => { setTimerActivo(false); setTimerSegundos(0); setTimerEjercicio(null); };
+
+      const iniciarCalentamiento = () => {
+        setCalentamientoPaso(0);
+        setCalentamientoSegundos(CALENTAMIENTO[0].duracion);
+        setCalentamientoActivo(true);
+        setCalentamientoPausado(false);
+        setCalentamientoAbierto(true);
+      };
+      const cerrarCalentamiento = () => {
+        setCalentamientoActivo(false);
+        setCalentamientoPausado(false);
+        setCalentamientoAbierto(false);
+        clearTimeout(calentamientoRef.current);
+      };
+
+      const formatearTiempo = (seg) => {
+        const m = Math.floor(seg / 60);
+        const s = seg % 60;
+        return `${m}:${s.toString().padStart(2, '0')}`;
+      };
+
+      const guardarSesion = () => {
+        const fecha = new Date().toISOString().split('T')[0];
+        const nuevosRegistros = { ...registros };
+        if (!nuevosRegistros[rutinaActiva]) nuevosRegistros[rutinaActiva] = [];
+        nuevosRegistros[rutinaActiva].push({ fecha, ejercicios: sesionActual, notas: notasActuales });
+        const ok = storage.set('registros_romina', JSON.stringify(nuevosRegistros));
+        if (ok) {
+          setRegistros(nuevosRegistros);
+          setSesionActual({});
+          setNotasActuales({});
+          setGuardado(true);
+          setTimeout(() => setGuardado(false), 2500);
+        } else {
+          alert('No se pudo guardar. Verificá que tu navegador permita almacenamiento.');
+        }
+      };
+
+      const actualizarEjercicio = (idx, campo, valor) => {
+        setSesionActual(prev => ({ ...prev, [idx]: { ...prev[idx], [campo]: valor } }));
+      };
+      const actualizarNota = (idx, texto) => {
+        setNotasActuales(prev => ({ ...prev, [idx]: texto }));
+      };
+
+      const calcularDiasEntrenando = () => {
+        if (!fechaInicio) return 0;
+        return Math.floor((new Date() - new Date(fechaInicio)) / (1000 * 60 * 60 * 24));
+      };
+      const calcularTotalSesiones = () => Object.values(registros).reduce((acc, r) => acc + r.length, 0);
+
+      const obtenerHistoricoEjercicio = (rutinaKey, ejercicioIdx) => {
+        const sesiones = registros[rutinaKey] || [];
+        return sesiones.map((s, i) => {
+          const datos = s.ejercicios[ejercicioIdx];
+          const peso = parseFloat(datos?.peso) || 0;
+          const reps = parseFloat(datos?.reps) || 0;
+          return { sesion: i + 1, fecha: s.fecha, peso, reps, volumen: peso * reps };
+        });
+      };
+      const obtenerNotasEjercicio = (rutinaKey, ejercicioIdx) => {
+        const sesiones = registros[rutinaKey] || [];
+        return sesiones
+          .map((s, i) => ({ fecha: s.fecha, sesion: i + 1, nota: s.notas?.[ejercicioIdx] }))
+          .filter(n => n.nota && n.nota.trim() !== '')
+          .reverse();
+      };
+      const obtenerProgresoTotal = () => {
+        const todasSesiones = [];
+        Object.entries(registros).forEach(([rutina, sesiones]) => {
+          sesiones.forEach(s => {
+            const volumenTotal = Object.values(s.ejercicios).reduce((acc, ej) => {
+              return acc + ((parseFloat(ej.peso) || 0) * (parseFloat(ej.reps) || 0));
+            }, 0);
+            todasSesiones.push({ fecha: s.fecha, rutina: RUTINAS[rutina].dia, volumen: Math.round(volumenTotal) });
+          });
+        });
+        return todasSesiones.sort((a, b) => new Date(a.fecha) - new Date(b.fecha)).map((s, i) => ({ ...s, num: i + 1 }));
+      };
+
+      const linkYouTube = (b) => `https://www.youtube.com/results?search_query=${encodeURIComponent(b)}`;
+      const embedYouTube = (b) => `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(b)}`;
+
+      if (cargando) {
+        return <div style={{minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FAF7F2'}}>
+          <div className="fraunces" style={{fontSize: '24px', fontStyle: 'italic', color: '#3A2E2A'}}>Cargando tu progreso...</div>
+        </div>;
+      }
+
+      const rutina = RUTINAS[rutinaActiva];
+      const progresoTotal = obtenerProgresoTotal();
+      const totalSesiones = calcularTotalSesiones();
+      const diasEntrenando = calcularDiasEntrenando();
+      const pasoCalentamiento = CALENTAMIENTO[calentamientoPaso];
+      const calentamientoProgreso = ((calentamientoPaso) / CALENTAMIENTO.length) * 100;
+
+      return (
+        <div style={{ minHeight: '100vh', background: '#FAF7F2' }}>
+          <div className="grain"></div>
+
+          {/* MODAL TUTORIAL */}
+          {tutorialAbierto && (
+            <div className="modal-backdrop" onClick={() => setTutorialAbierto(null)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '32px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', gap: '16px' }}>
+                  <div style={{ flex: 1 }}>
+                    <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: tutorialAbierto.color, textTransform: 'uppercase', fontWeight: 600 }}>
+                      Tutorial · {tutorialAbierto.dia}
+                    </div>
+                    <h3 className="fraunces" style={{ fontSize: '26px', fontWeight: 800, color: '#3A2E2A', margin: '4px 0', letterSpacing: '-0.5px' }}>{tutorialAbierto.ejercicio.nombre}</h3>
+                    <p className="inter" style={{ color: '#7A6A5C', fontSize: '13px', margin: '8px 0 0 0', fontStyle: 'italic' }}>💡 {tutorialAbierto.ejercicio.tip}</p>
+                  </div>
+                  <button onClick={() => setTutorialAbierto(null)} style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '50%', width: '36px', height: '36px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <X size={18} stroke="#3A2E2A" />
+                  </button>
+                </div>
+                <div className="video-container">
+                  <iframe src={embedYouTube(tutorialAbierto.ejercicio.busqueda)} title={`Tutorial`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                </div>
+                <div style={{ marginTop: '20px', padding: '16px', background: '#FAF7F2', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <div className="inter" style={{ fontSize: '12px', color: '#7A6A5C' }}>¿No te convence este video? Mirá más opciones.</div>
+                  <a href={linkYouTube(tutorialAbierto.ejercicio.busqueda)} target="_blank" rel="noopener noreferrer" className="inter" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', background: '#3A2E2A', color: '#FAF7F2', borderRadius: '100px', fontSize: '12px', fontWeight: 500, textDecoration: 'none' }}>
+                    Ver en YouTube <ExternalLink size={12} />
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL NOTAS */}
+          {notaAbierta !== null && (
+            <div className="modal-backdrop" onClick={() => setNotaAbierta(null)}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '32px', maxWidth: '600px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', gap: '16px' }}>
+                  <div style={{ flex: 1 }}>
+                    <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: notaAbierta.color, textTransform: 'uppercase', fontWeight: 600 }}>Nota personal</div>
+                    <h3 className="fraunces" style={{ fontSize: '24px', fontWeight: 800, color: '#3A2E2A', margin: '4px 0', letterSpacing: '-0.5px' }}>{notaAbierta.ejercicio.nombre}</h3>
+                  </div>
+                  <button onClick={() => setNotaAbierta(null)} style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '50%', width: '36px', height: '36px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <X size={18} stroke="#3A2E2A" />
+                  </button>
+                </div>
+                <label className="inter" style={{ fontSize: '12px', color: '#7A6A5C', display: 'block', marginBottom: '8px' }}>
+                  ¿Cómo te sentiste? ¿Qué notaste? ¿Qué querés recordar para la próxima?
+                </label>
+                <textarea className="input-field" value={notasActuales[notaAbierta.idx] || ''} onChange={(e) => actualizarNota(notaAbierta.idx, e.target.value)} placeholder="Ej: La rodilla derecha me molestó al bajar, probar con menos peso. O: Subí a 3kg sin problema, la próxima 4kg." rows={4} />
+                {(() => {
+                  const notasPrevias = obtenerNotasEjercicio(notaAbierta.rutinaKey, notaAbierta.idx);
+                  if (notasPrevias.length === 0) return null;
+                  return (
+                    <div style={{ marginTop: '24px' }}>
+                      <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: '#A89684', textTransform: 'uppercase', fontWeight: 600, marginBottom: '12px' }}>Notas anteriores</div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '240px', overflowY: 'auto' }}>
+                        {notasPrevias.map((n, i) => (
+                          <div key={i} style={{ background: '#FAF7F2', borderRadius: '10px', padding: '12px 14px', borderLeft: `3px solid ${notaAbierta.color}` }}>
+                            <div className="inter" style={{ fontSize: '10px', color: '#A89684', marginBottom: '4px', letterSpacing: '0.5px' }}>
+                              Sesión #{n.sesion} · {new Date(n.fecha).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}
+                            </div>
+                            <div className="inter" style={{ fontSize: '13px', color: '#3A2E2A', lineHeight: 1.5 }}>{n.nota}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+                <button className="btn-primary" onClick={() => setNotaAbierta(null)} style={{ marginTop: '24px', width: '100%' }}>Listo</button>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL CALENTAMIENTO */}
+          {calentamientoAbierto && (
+            <div className="modal-backdrop" onClick={cerrarCalentamiento}>
+              <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '40px', maxWidth: '640px', textAlign: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                  <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: '#D4A574', textTransform: 'uppercase', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Flame size={14} stroke="#D4A574" /> Calentamiento · 5 min
+                  </div>
+                  <button onClick={cerrarCalentamiento} style={{ background: '#FAF7F2', border: '1px solid #E8DFD3', borderRadius: '50%', width: '36px', height: '36px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <X size={18} stroke="#3A2E2A" />
+                  </button>
+                </div>
+                <div style={{ marginBottom: '32px' }}>
+                  <div className="inter" style={{ fontSize: '11px', color: '#A89684', marginBottom: '8px', letterSpacing: '1px' }}>
+                    Paso {calentamientoPaso + 1} de {CALENTAMIENTO.length}
+                  </div>
+                  <div style={{ height: '6px', background: '#E8DFD3', borderRadius: '100px', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${calentamientoProgreso}%`, background: '#D4A574', borderRadius: '100px', transition: 'width 0.5s' }}></div>
+                  </div>
+                </div>
+                {calentamientoActivo ? (
+                  <>
+                    <h2 className="fraunces" style={{ fontSize: '34px', fontWeight: 800, color: '#3A2E2A', margin: '0 0 12px 0', letterSpacing: '-1px' }}>{pasoCalentamiento.nombre}</h2>
+                    <p className="inter" style={{ color: '#7A6A5C', fontSize: '15px', margin: '0 0 32px 0', lineHeight: 1.6, maxWidth: '460px', marginLeft: 'auto', marginRight: 'auto' }}>{pasoCalentamiento.descripcion}</p>
+                    <div className="fraunces" style={{ fontSize: '96px', fontWeight: 800, color: '#D4A574', lineHeight: 1, letterSpacing: '-4px', marginBottom: '24px' }}>{formatearTiempo(calentamientoSegundos)}</div>
+                    <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
+                      <button className="btn-pill" onClick={() => setCalentamientoPausado(!calentamientoPausado)} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        {calentamientoPausado ? <><Play size={14} /> Continuar</> : <><Pause size={14} /> Pausar</>}
+                      </button>
+                      <button className="btn-pill" onClick={() => {
+                        if (calentamientoPaso < CALENTAMIENTO.length - 1) {
+                          setCalentamientoPaso(calentamientoPaso + 1);
+                          setCalentamientoSegundos(CALENTAMIENTO[calentamientoPaso + 1].duracion);
+                        } else {
+                          setCalentamientoActivo(false);
+                        }
+                      }}>Saltar paso</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ fontSize: '64px', marginBottom: '16px' }}>🔥</div>
+                    <h2 className="fraunces" style={{ fontSize: '32px', fontWeight: 800, color: '#3A2E2A', margin: '0 0 12px 0' }}>¡Calentamiento completo!</h2>
+                    <p className="inter" style={{ color: '#7A6A5C', fontSize: '15px', margin: '0 0 32px 0' }}>Estás lista, Romina. Tu cuerpo ya está preparado para entrenar.</p>
+                    <button className="btn-primary" onClick={cerrarCalentamiento}>Empezar la rutina</button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TIMER FLOTANTE */}
+          {(timerSegundos > 0 || timerActivo) && (
+            <div className="timer-flotante">
+              <div className="inter" style={{ fontSize: '10px', letterSpacing: '2px', color: '#A89684', textTransform: 'uppercase', marginBottom: '4px' }}>Descanso</div>
+              {timerEjercicio && (
+                <div className="inter" style={{ fontSize: '12px', color: '#FAF7F2', opacity: 0.7, marginBottom: '12px', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{timerEjercicio}</div>
+              )}
+              <div className={`timer-numero ${timerActivo && timerSegundos <= 5 ? 'pulsing' : ''}`} style={{ color: timerSegundos <= 5 && timerActivo ? '#E85D75' : '#FAF7F2' }}>
+                {formatearTiempo(timerSegundos)}
+              </div>
+              <div className="progreso-barra" style={{ margin: '12px 0' }}>
+                <div className="progreso-fill" style={{ width: `${timerEjercicio && rutina.ejercicios.find(e => e.nombre === timerEjercicio) ? (timerSegundos / rutina.ejercicios.find(e => e.nombre === timerEjercicio).descanso) * 100 : 0}%` }}></div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                <button className="pill-icon-btn" onClick={pausarTimer}>{timerActivo ? <Pause size={14} /> : <Play size={14} />}</button>
+                <button className="pill-icon-btn" onClick={resetearTimer}><X size={14} /></button>
+              </div>
+            </div>
+          )}
+
+          <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '32px 20px', position: 'relative', zIndex: 2 }}>
+            <header style={{ marginBottom: '40px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
+                <div>
+                  <div className="inter" style={{ fontSize: '11px', letterSpacing: '3px', color: '#A89684', textTransform: 'uppercase', marginBottom: '8px' }}>Plan de entrenamiento · Día {diasEntrenando + 1}</div>
+                  <h1 className="fraunces" style={{ fontSize: '52px', fontWeight: 800, color: '#3A2E2A', margin: 0, lineHeight: 1, letterSpacing: '-2px' }}>Romina</h1>
+                  <p className="fraunces" style={{ fontStyle: 'italic', color: '#7A6A5C', fontSize: '17px', margin: '8px 0 0 0' }}>"{frase}"</p>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button className={`btn-pill ${vista === 'hoy' ? 'active' : ''}`} onClick={() => setVista('hoy')}>Entrenar hoy</button>
+                  <button className={`btn-pill ${vista === 'progreso' ? 'active' : ''}`} onClick={() => setVista('progreso')}>Mi progreso</button>
+                  <button className={`btn-pill ${vista === 'historial' ? 'active' : ''}`} onClick={() => setVista('historial')}>Historial</button>
+                </div>
+              </div>
+            </header>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '32px' }}>
+              <div className="card animate-in" style={{ padding: '24px' }}>
+                <Flame size={20} stroke="#E85D75" />
+                <div className="fraunces" style={{ fontSize: '40px', fontWeight: 800, color: '#3A2E2A', marginTop: '8px' }}>{totalSesiones}</div>
+                <div className="inter" style={{ fontSize: '12px', color: '#A89684', textTransform: 'uppercase', letterSpacing: '1.5px' }}>Sesiones totales</div>
+              </div>
+              <div className="card animate-in" style={{ padding: '24px', animationDelay: '0.1s' }}>
+                <Calendar size={20} stroke="#5B8DBF" />
+                <div className="fraunces" style={{ fontSize: '40px', fontWeight: 800, color: '#3A2E2A', marginTop: '8px' }}>{diasEntrenando}</div>
+                <div className="inter" style={{ fontSize: '12px', color: '#A89684', textTransform: 'uppercase', letterSpacing: '1.5px' }}>Días de plan</div>
+              </div>
+              <div className="card animate-in" style={{ padding: '24px', animationDelay: '0.2s' }}>
+                <TrendingUp size={20} stroke="#7B6FA0" />
+                <div className="fraunces" style={{ fontSize: '40px', fontWeight: 800, color: '#3A2E2A', marginTop: '8px' }}>{progresoTotal.length > 0 ? Math.round(progresoTotal[progresoTotal.length - 1].volumen) : 0}</div>
+                <div className="inter" style={{ fontSize: '12px', color: '#A89684', textTransform: 'uppercase', letterSpacing: '1.5px' }}>Último volumen (kg)</div>
+              </div>
+              <div className="card animate-in" style={{ padding: '24px', animationDelay: '0.3s' }}>
+                <Award size={20} stroke="#D4A574" />
+                <div className="fraunces" style={{ fontSize: '40px', fontWeight: 800, color: '#3A2E2A', marginTop: '8px' }}>{Math.min(8, Math.floor(diasEntrenando / 7) + 1)}</div>
+                <div className="inter" style={{ fontSize: '12px', color: '#A89684', textTransform: 'uppercase', letterSpacing: '1.5px' }}>Semana actual / 8</div>
+              </div>
+            </div>
+
+            {vista === 'hoy' && (
+              <div className="animate-in">
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
+                  {Object.entries(RUTINAS).map(([key, r]) => (
+                    <button key={key} className={`btn-pill ${rutinaActiva === key ? 'active' : ''}`} onClick={() => { setRutinaActiva(key); setSesionActual({}); setNotasActuales({}); }} style={rutinaActiva === key ? { background: r.color, borderColor: r.color } : {}}>
+                      {r.dia} · {r.nombre}
+                    </button>
+                  ))}
+                </div>
+
+                <button onClick={iniciarCalentamiento} style={{ width: '100%', marginBottom: '24px', padding: '20px 24px', background: 'linear-gradient(135deg, #D4A574 0%, #C8935C 100%)', color: '#FFFEFB', border: 'none', borderRadius: '16px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontFamily: 'Inter, sans-serif', transition: 'all 0.3s', boxShadow: '0 4px 16px rgba(212, 165, 116, 0.3)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div style={{ width: '44px', height: '44px', background: 'rgba(255,255,255,0.2)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Flame size={22} stroke="#FFFEFB" />
+                    </div>
+                    <div style={{ textAlign: 'left' }}>
+                      <div className="fraunces" style={{ fontSize: '20px', fontWeight: 800, letterSpacing: '-0.5px' }}>Empezar con el calentamiento</div>
+                      <div style={{ fontSize: '12px', opacity: 0.9, marginTop: '2px' }}>5 minutos guiados antes de entrenar</div>
+                    </div>
+                  </div>
+                  <Play size={20} stroke="#FFFEFB" />
+                </button>
+
+                <div className="card" style={{ padding: '32px', position: 'relative', overflow: 'hidden' }}>
+                  <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '4px', background: rutina.color }}></div>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: rutina.color, textTransform: 'uppercase', fontWeight: 600 }}>Rutina de hoy</div>
+                    <h2 className="fraunces" style={{ fontSize: '36px', fontWeight: 800, color: '#3A2E2A', margin: '4px 0', letterSpacing: '-1px' }}>{rutina.nombre}</h2>
+                    <p className="inter" style={{ color: '#7A6A5C', fontSize: '14px', margin: 0 }}>Tutorial, notas personales y cronómetro de descanso en cada ejercicio.</p>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {rutina.ejercicios.map((ej, idx) => {
+                      const historico = obtenerHistoricoEjercicio(rutinaActiva, idx);
+                      const ultima = historico[historico.length - 1];
+                      const datosActuales = sesionActual[idx] || {};
+                      const tieneNota = notasActuales[idx] && notasActuales[idx].trim() !== '';
+                      const notasPrevias = obtenerNotasEjercicio(rutinaActiva, idx);
+                      return (
+                        <div key={idx} style={{ background: '#FAF7F2', borderRadius: '12px', padding: '16px 20px', border: '1px solid #E8DFD3' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
+                            <div style={{ minWidth: '240px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                <div className="fraunces" style={{ fontSize: '17px', fontWeight: 600, color: '#3A2E2A' }}>{ej.nombre}</div>
+                                <button className="btn-tutorial" onClick={() => setTutorialAbierto({ ejercicio: ej, color: rutina.color, dia: rutina.dia })} style={{ color: rutina.color, border: `1px solid ${rutina.color}40` }}>
+                                  <PlayCircle size={13} /> Tutorial
+                                </button>
+                                <button className="btn-nota" onClick={() => setNotaAbierta({ ejercicio: ej, idx, color: rutina.color, rutinaKey: rutinaActiva })} style={{ color: tieneNota ? '#FFFEFB' : '#7B6FA0', border: `1px solid ${tieneNota ? '#7B6FA0' : '#7B6FA040'}`, background: tieneNota ? '#7B6FA0' : 'transparent' }}>
+                                  {tieneNota ? <Edit3 size={13} /> : <MessageSquare size={13} />} {tieneNota ? 'Nota guardada' : (notasPrevias.length > 0 ? `Notas (${notasPrevias.length})` : 'Nota')}
+                                </button>
+                                <button className="btn-timer" onClick={() => iniciarTimer(ej.descanso, ej.nombre)} style={{ color: '#3A2E2A', border: '1px solid #3A2E2A40' }}>
+                                  <Timer size={13} /> {ej.descanso}s
+                                </button>
+                              </div>
+                              <div className="inter" style={{ fontSize: '12px', color: '#A89684', marginTop: '6px' }}>{ej.series} series · objetivo {ej.repsObjetivo} reps · {ej.pesoSugerido}</div>
+                              {ultima && ultima.peso > 0 && (
+                                <div className="inter" style={{ fontSize: '11px', color: rutina.color, marginTop: '4px', fontWeight: 500 }}>Última vez: {ultima.peso}kg × {ultima.reps} reps</div>
+                              )}
+                            </div>
+                            <div style={{ minWidth: '90px' }}>
+                              <label className="inter" style={{ fontSize: '10px', color: '#A89684', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>Peso (kg)</label>
+                              <input type="number" step="0.5" className="input-field" value={datosActuales.peso || ''} onChange={(e) => actualizarEjercicio(idx, 'peso', e.target.value)} placeholder="0" />
+                            </div>
+                            <div style={{ minWidth: '90px' }}>
+                              <label className="inter" style={{ fontSize: '10px', color: '#A89684', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>Reps</label>
+                              <input type="number" className="input-field" value={datosActuales.reps || ''} onChange={(e) => actualizarEjercicio(idx, 'reps', e.target.value)} placeholder={ej.repsObjetivo} />
+                            </div>
+                            <div style={{ minWidth: '50px' }}>
+                              {datosActuales.peso && datosActuales.reps && <Check size={20} stroke={rutina.color} />}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+                    <div className="inter" style={{ fontSize: '13px', color: '#7A6A5C' }}>{Object.keys(sesionActual).length} de {rutina.ejercicios.length} ejercicios registrados</div>
+                    <button className="btn-primary" onClick={guardarSesion} disabled={Object.keys(sesionActual).length === 0} style={Object.keys(sesionActual).length === 0 ? { opacity: 0.4, cursor: 'not-allowed' } : {}}>
+                      {guardado ? <><Check size={16} stroke="#FAF7F2" /> Guardado</> : <><Save size={16} stroke="#FAF7F2" /> Guardar sesión</>}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {vista === 'progreso' && (
+              <div className="animate-in">
+                <div className="card" style={{ padding: '32px', marginBottom: '24px' }}>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: '#A89684', textTransform: 'uppercase', fontWeight: 600 }}>Evolución general</div>
+                    <h2 className="fraunces" style={{ fontSize: '32px', fontWeight: 800, color: '#3A2E2A', margin: '4px 0', letterSpacing: '-1px' }}>Volumen total por sesión</h2>
+                    <p className="inter" style={{ color: '#7A6A5C', fontSize: '14px', margin: 0 }}>Volumen = peso × repes sumado de todos los ejercicios. Subir esto es subir músculo.</p>
+                  </div>
+                  {progresoTotal.length === 0 ? (
+                    <div style={{ padding: '60px', textAlign: 'center', color: '#A89684' }}>
+                      <Target size={48} stroke="#A89684" style={{ opacity: 0.3, marginBottom: '16px' }} />
+                      <p className="fraunces" style={{ fontStyle: 'italic', fontSize: '18px' }}>Tu primera sesión te espera. Empezá por "Entrenar hoy".</p>
+                    </div>
+                  ) : (
+                    <div style={{ width: '100%', height: 320 }}>
+                      <ResponsiveContainer>
+                        <LineChart data={progresoTotal} margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#E8DFD3" />
+                          <XAxis dataKey="num" stroke="#A89684" style={{ fontSize: '12px' }} />
+                          <YAxis stroke="#A89684" style={{ fontSize: '12px' }} />
+                          <Tooltip contentStyle={{ background: '#FFFEFB', border: '1px solid #E8DFD3', borderRadius: '8px', fontSize: '12px' }} labelFormatter={(num) => `Sesión ${num}`} />
+                          <Line type="monotone" dataKey="volumen" stroke="#3A2E2A" strokeWidth={2.5} dot={{ r: 5, fill: '#E85D75' }} activeDot={{ r: 7 }} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                </div>
+
+                <div className="card" style={{ padding: '32px' }}>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: '#A89684', textTransform: 'uppercase', fontWeight: 600 }}>Detalle</div>
+                    <h2 className="fraunces" style={{ fontSize: '32px', fontWeight: 800, color: '#3A2E2A', margin: '4px 0', letterSpacing: '-1px' }}>Progreso por ejercicio</h2>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
+                    {Object.entries(RUTINAS).map(([key, r]) => (
+                      <button key={key} className={`btn-pill ${rutinaActiva === key ? 'active' : ''}`} onClick={() => setRutinaActiva(key)} style={rutinaActiva === key ? { background: r.color, borderColor: r.color } : {}}>{r.dia}</button>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {rutina.ejercicios.map((ej, idx) => {
+                      const historico = obtenerHistoricoEjercicio(rutinaActiva, idx).filter(h => h.peso > 0 || h.reps > 0);
+                      const isOpen = expandido === `${rutinaActiva}-${idx}`;
+                      const notasPrevias = obtenerNotasEjercicio(rutinaActiva, idx);
+                      return (
+                        <div key={idx} style={{ background: '#FAF7F2', borderRadius: '12px', border: '1px solid #E8DFD3', overflow: 'hidden' }}>
+                          <button onClick={() => setExpandido(isOpen ? null : `${rutinaActiva}-${idx}`)} style={{ width: '100%', padding: '16px 20px', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', textAlign: 'left' }}>
+                            <div>
+                              <div className="fraunces" style={{ fontSize: '16px', fontWeight: 600, color: '#3A2E2A' }}>{ej.nombre}</div>
+                              <div className="inter" style={{ fontSize: '12px', color: '#A89684', marginTop: '2px' }}>
+                                {historico.length} {historico.length === 1 ? 'registro' : 'registros'}
+                                {notasPrevias.length > 0 && ` · ${notasPrevias.length} ${notasPrevias.length === 1 ? 'nota' : 'notas'}`}
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                              <span className="btn-tutorial" onClick={(e) => { e.stopPropagation(); setTutorialAbierto({ ejercicio: ej, color: rutina.color, dia: rutina.dia }); }} style={{ color: rutina.color, border: `1px solid ${rutina.color}40` }}>
+                                <PlayCircle size={13} /> Tutorial
+                              </span>
+                              {isOpen ? <ChevronUp size={18} stroke="#7A6A5C" /> : <ChevronDown size={18} stroke="#7A6A5C" />}
+                            </div>
+                          </button>
+                          {isOpen && historico.length > 0 && (
+                            <div style={{ padding: '0 20px 20px 20px' }}>
+                              <div style={{ width: '100%', height: 200 }}>
+                                <ResponsiveContainer>
+                                  <LineChart data={historico} margin={{ top: 10, right: 10, bottom: 10, left: -20 }}>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#E8DFD3" />
+                                    <XAxis dataKey="sesion" stroke="#A89684" style={{ fontSize: '11px' }} />
+                                    <YAxis stroke="#A89684" style={{ fontSize: '11px' }} />
+                                    <Tooltip contentStyle={{ background: '#FFFEFB', border: '1px solid #E8DFD3', borderRadius: '8px', fontSize: '12px' }} />
+                                    <Legend wrapperStyle={{ fontSize: '12px' }} />
+                                    <Line type="monotone" dataKey="peso" stroke={rutina.color} strokeWidth={2} dot={{ r: 4 }} name="Peso (kg)" />
+                                    <Line type="monotone" dataKey="reps" stroke="#7B6FA0" strokeWidth={2} dot={{ r: 4 }} name="Reps" />
+                                  </LineChart>
+                                </ResponsiveContainer>
+                              </div>
+                              {notasPrevias.length > 0 && (
+                                <div style={{ marginTop: '16px' }}>
+                                  <div className="inter" style={{ fontSize: '10px', letterSpacing: '1.5px', color: '#A89684', textTransform: 'uppercase', fontWeight: 600, marginBottom: '8px' }}>Tus notas</div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    {notasPrevias.slice(0, 3).map((n, i) => (
+                                      <div key={i} style={{ background: '#FFFEFB', borderRadius: '8px', padding: '10px 12px', borderLeft: `3px solid #7B6FA0` }}>
+                                        <div className="inter" style={{ fontSize: '10px', color: '#A89684', marginBottom: '2px' }}>Sesión #{n.sesion} · {new Date(n.fecha).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' })}</div>
+                                        <div className="inter" style={{ fontSize: '12px', color: '#3A2E2A' }}>{n.nota}</div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          {isOpen && historico.length === 0 && (
+                            <div style={{ padding: '0 20px 20px 20px' }} className="inter">
+                              <p style={{ fontSize: '13px', color: '#A89684', fontStyle: 'italic' }}>Todavía no hay registros para este ejercicio.</p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {vista === 'historial' && (
+              <div className="animate-in">
+                <div className="card" style={{ padding: '32px' }}>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div className="inter" style={{ fontSize: '11px', letterSpacing: '2px', color: '#A89684', textTransform: 'uppercase', fontWeight: 600 }}>Historial completo</div>
+                    <h2 className="fraunces" style={{ fontSize: '32px', fontWeight: 800, color: '#3A2E2A', margin: '4px 0', letterSpacing: '-1px' }}>Tus sesiones</h2>
+                  </div>
+                  {Object.keys(registros).length === 0 ? (
+                    <div style={{ padding: '60px', textAlign: 'center', color: '#A89684' }}>
+                      <Dumbbell size={48} stroke="#A89684" style={{ opacity: 0.3, marginBottom: '16px' }} />
+                      <p className="fraunces" style={{ fontStyle: 'italic', fontSize: '18px' }}>Acá vas a ver el detalle de cada sesión completada.</p>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                      {Object.entries(registros).flatMap(([rutinaKey, sesiones]) =>
+                        sesiones.map((s, i) => ({ ...s, rutinaKey, num: i + 1 }))
+                      ).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).map((sesion, idx) => {
+                        const r = RUTINAS[sesion.rutinaKey];
+                        const notasSession = sesion.notas || {};
+                        return (
+                          <div key={idx} style={{ background: '#FAF7F2', borderRadius: '12px', padding: '20px', border: '1px solid #E8DFD3', borderLeft: `4px solid ${r.color}` }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                              <div>
+                                <span className="fraunces" style={{ fontSize: '18px', fontWeight: 600, color: '#3A2E2A' }}>{r.dia} · {r.nombre}</span>
+                                <span className="inter" style={{ fontSize: '12px', color: r.color, marginLeft: '12px', fontWeight: 500 }}>Sesión #{sesion.num}</span>
+                              </div>
+                              <span className="inter" style={{ fontSize: '12px', color: '#A89684' }}>{new Date(sesion.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px' }}>
+                              {Object.entries(sesion.ejercicios).map(([ejIdx, datos]) => (
+                                <div key={ejIdx} className="inter" style={{ fontSize: '12px', color: '#7A6A5C', padding: '8px 10px', background: '#FFFEFB', borderRadius: '6px' }}>
+                                  <div style={{ fontWeight: 500, color: '#3A2E2A', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    {r.ejercicios[ejIdx]?.nombre || 'Ejercicio'}
+                                    {notasSession[ejIdx] && <MessageSquare size={11} stroke="#7B6FA0" />}
+                                  </div>
+                                  <div style={{ marginTop: '2px' }}>{datos.peso || 0}kg × {datos.reps || 0} reps</div>
+                                </div>
+                              ))}
+                            </div>
+                            {Object.keys(notasSession).filter(k => notasSession[k] && notasSession[k].trim()).length > 0 && (
+                              <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px dashed #E8DFD3' }}>
+                                <div className="inter" style={{ fontSize: '10px', letterSpacing: '1.5px', color: '#A89684', textTransform: 'uppercase', fontWeight: 600, marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <MessageSquare size={11} /> Notas de esta sesión
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                  {Object.entries(notasSession).filter(([k, v]) => v && v.trim()).map(([ejIdx, nota]) => (
+                                    <div key={ejIdx} className="inter" style={{ fontSize: '12px', color: '#3A2E2A', padding: '8px 10px', background: '#FFFEFB', borderRadius: '6px', borderLeft: '2px solid #7B6FA0' }}>
+                                      <span style={{ fontWeight: 600, color: '#7B6FA0' }}>{r.ejercicios[ejIdx]?.nombre}: </span>{nota}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <footer style={{ marginTop: '60px', textAlign: 'center', padding: '24px 0', borderTop: '1px solid #E8DFD3' }}>
+              <p className="fraunces" style={{ fontStyle: 'italic', color: '#A89684', fontSize: '14px', margin: 0 }}>Constancia antes que intensidad.</p>
+            </footer>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
